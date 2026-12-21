@@ -85,7 +85,7 @@ h=`<h1>Settings</h1><div class=c><h3>Shop details</h3>${f('Shop name','shop')}${
 <div class=c><h3>Next numbers</h3>${f('Bill','bill','number')}${f('Receipt','rec','number')}${f('Return','ret','number')}</div>
 <div class=c><h3>Payment QR</h3>${f('UPI ID','upi')}${f('Payee name','payee')}<button class="${s.qr?'on':''}" onclick="S.set.qr=!S.set.qr;save();draw()">QR on bill: ${s.qr?'On':'Off'}</button></div>
 <div class=c><h3>Delete PIN</h3>${inp('4 digits. A forgotten PIN can’t be recovered.','pin','','password',`maxlength=4 inputmode=numeric placeholder="${s.pin?'PIN is set':'Not set'}"`)}<button onclick="setPin()">Save PIN</button></div>
-<div class=c><h3>Backup and restore</h3><button onclick="backup()">Download backup</button><label>Restore from file<input type=file accept=.json onchange="restore(this.files[0])"></label></div>`}
+<div class=c><h3>Backup and restore</h3><button onclick="backup()">Download backup</button><label>Restore from file<input type=file onchange="restore(this.files[0]);this.value=''"></label></div>`}
 if(s.skin=='modern'&&tab=='bills')h=h.replace('</h1>','</h1>'+hero());
 $('#m').innerHTML=h;if($('#l'))list();if(tab=='new')summary();
 $('#n').innerHTML=[['bills','Bills'],['new','New Bill'],['cust','Customers'],['set','Settings']].map(([k,l])=>`<button class="${tab==k?'on':''}" onclick="q='';go('${k}')">${l}</button>`).join('')}
@@ -109,7 +109,7 @@ function editC(id){const c=id?cu(id):{name:'',phone:''},t=id?'Edit Customer':'Ad
 $('#n').innerHTML=`<button onclick="draw()" style="margin:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;color:var(--pri)">Cancel</button><button class=p id=ok style="flex:1.5;margin:12px 12px 12px 0;border-radius:10px;font-size:16px;color:var(--bg)">${id?'Save':'Add Customer'}</button>`;
 scrollTo(0,0);
 $('#ok').onclick=()=>{const name=$('#cn').value.trim();if(!name)return alertBox('Enter a name.');const ph=$('#cp').value.trim(),note=$('#cm').value.trim();if(ph&&ph!=c.phone&&!/^\d{10}$/.test(ph))return alertBox('Enter a 10-digit mobile number.');if(S.cust.some(x=>x.id!=id&&x.name.toLowerCase()==name.toLowerCase()))return alertBox('That name already exists.');if(id)Object.assign(c,{name,phone:ph,note});else{const n={id:uid(),name,phone:ph,note};S.cust.push(n);const o=+$('#co').value;if(o)S.tx.push({id:uid(),t:'open',c:n.id,amt:o,date:$('#cd').value||today()})}save();draw()}}
-function confirmDel(fn){const v=$('#view');v.hidden=false;v.innerHTML=`<div class=c><h3>Delete this? It can’t be undone.</h3>${S.set.pin?'<input id=dp type=password inputmode=numeric placeholder="Delete PIN">':''}<button class=x id=yes>Delete</button> <button onclick="shut()">Cancel</button></div>`;$('#yes').onclick=()=>{if(S.set.pin&&$('#dp').value!=S.set.pin)return alertBox('Wrong PIN.');fn();save();shut();draw()}}
+function confirmDel(fn,title='Delete this? It can’t be undone.',btn='Delete'){const v=$('#view');v.hidden=false;v.innerHTML=`<div class=c><h3>${title}</h3>${S.set.pin?'<input id=dp type=password inputmode=numeric placeholder="Delete PIN">':''}<button class=x id=yes>${btn}</button> <button onclick="shut()">Cancel</button></div>`;$('#yes').onclick=()=>{if(S.set.pin&&$('#dp').value!=S.set.pin)return alertBox('Wrong PIN.');fn();save();shut();draw()}}
 const shut=()=>$('#view').hidden=true;
 const delT=id=>confirmDel(()=>S.tx=S.tx.filter(t=>t.id!=id&&t.of!=id));
 const delC=()=>confirmDel(()=>{S.tx=S.tx.filter(t=>t.c!=cid);S.cust=S.cust.filter(c=>c.id!=cid);tab='cust'});
@@ -119,7 +119,7 @@ async function give(blob,name){const f=new File([blob],name,{type:blob.type});
 if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
 const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.append(l);l.click();l.remove()}
 const backup=()=>give(new Blob([JSON.stringify(S)],{type:'application/json'}),'billbook-'+today()+'.json');
-async function restore(f){try{const d=JSON.parse(await f.text());if(!Array.isArray(d.cust)||!Array.isArray(d.tx)||!d.set)throw 0;confirmDel(()=>S=d)}catch{alertBox('That is not a Bill Book backup.')}}
+async function restore(f){try{const d=JSON.parse(await f.text());if(!Array.isArray(d.cust)||!Array.isArray(d.tx)||!d.set)throw 0;confirmDel(()=>{S={...d,set:{...S.set,...d.set}};alertBox(`Restored ${S.cust.length} customers and ${S.tx.filter(t=>t.t=='bill').length} bills.`)},`Restore ${d.cust.length} customers? This replaces the data on this phone.`,'Restore')}catch{alertBox('That is not a Bill Book backup.')}}
 async function doc(id){const t=S.tx.find(x=>x.id==id),s=S.set,bill=t.t=='bill';await document.fonts.ready;
 const prev=bal(t.c,t.id)-sign(t)*t.amt;
 const items=bill?t.items:[],cv=document.createElement('canvas');cv.width=1080;cv.height=Math.max(1524,900+items.length*81+(s.qr?300:0));const g=cv.getContext('2d');
