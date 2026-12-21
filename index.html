@@ -1,0 +1,144 @@
+<!doctype html><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bill Book"><title>Bill Book</title>
+<meta name="claude:search" content="A billing and credit ledger app for a small shop, such as a vegetable shop. Make bills, record payments and returns, track each customer’s due, and share bills as images. Light and dark, with indigo buttons.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@500;600&family=Noto+Sans+Kannada:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#f8f9fb;--card:#fff;--ink:#111827;--mute:#4b5563;--line:#cbd5e1;--pri:#3f51b5;--sel:#e2e8f0;--red:#d32626;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1320;--card:#181d2d;--ink:#eef0f6;--mute:#a6adbd;--line:#343c52;--pri:#8c9cf0;--sel:#2b3350;--red:#ff7b72;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1320;--card:#181d2d;--ink:#eef0f6;--mute:#a6adbd;--line:#343c52;--pri:#8c9cf0;--sel:#2b3350;--red:#ff7b72;color-scheme:dark}
+*{box-sizing:border-box;touch-action:pan-x pan-y}input,select{font-size:16px!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px Inter,'Noto Sans Kannada',sans-serif}
+main{max-width:520px;margin:auto;padding:14px 14px 100px}h1,h3{font-family:Poppins,sans-serif;font-weight:500;margin:4px 0 10px}h1{font-size:23px}h3{font-size:17px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.r{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:4px 0}.w{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+small{color:var(--mute)}.red{color:var(--red)}
+input,select{width:100%;padding:13px;margin:5px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+label{display:block;font-size:14px;color:var(--mute)}
+button,.btn{font:inherit;padding:10px 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--pri);cursor:pointer}
+.p{background:var(--pri);color:var(--bg);border-color:var(--pri)}.on{background:var(--sel);color:var(--ink)}.x{color:var(--red)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;border:0;border-radius:0;color:var(--mute);font-size:13px}nav button.on{color:var(--pri)}
+#view{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:14px;z-index:2;text-align:center}#view img{max-width:100%;width:480px}
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap');
+:root[data-skin=modern]{--bg:#eef3fc;--card:#fff;--ink:#0f1c33;--mute:#526079;--line:#d5deef;--pri:#1d4ed8;--sel:#dbe6fd;--red:#c2361f}
+@media(prefers-color-scheme:dark){:root[data-skin=modern]:not([data-theme=light]){--bg:#0b1220;--card:#131d31;--ink:#e8eefb;--mute:#9fadc7;--line:#273654;--pri:#7ea6ff;--sel:#1e2f52;--red:#ff8a75}}
+:root[data-skin=modern][data-theme=dark]{--bg:#0b1220;--card:#131d31;--ink:#e8eefb;--mute:#9fadc7;--line:#273654;--pri:#7ea6ff;--sel:#1e2f52;--red:#ff8a75}
+[data-skin=modern] :is(body,input,select,button){font-family:Manrope,'Noto Sans Kannada',sans-serif}[data-skin=modern] :is(h1,h3){font-family:Manrope,'Noto Sans Kannada',sans-serif;font-weight:800}
+[data-skin=modern] .c{border:0;border-radius:20px;padding:16px}[data-skin=modern] :is(input,select){border-radius:14px}
+[data-skin=modern] nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--line);border-radius:28px}
+[data-skin=modern] nav button{border-radius:22px;font-weight:700}[data-skin=modern] nav button.on{background:var(--sel)}
+.hero{background:var(--pri);color:var(--bg);border-radius:24px;padding:18px;margin-bottom:12px}.hero b{display:block;font-size:34px;font-weight:800}.hero .r{margin-top:12px}.hero button{flex:1;border:0;font-weight:700;background:#f5b02e;color:#0f1c33}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;min-height:50px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.d{display:block;position:relative}.d::after{content:attr(data-e);position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mute);font-size:16px}
+.d:not([data-e=""]) input::-webkit-datetime-edit{opacity:0}
+</style>
+<main id="m"></main><nav id="n"></nav><div id="view" hidden></div>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=n=>'₹'+Math.round(n).toLocaleString('en-IN'),
+today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),D=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
+const KEY='billbook1';let S={cust:[],tx:[],set:{shop:'My Vegetable Shop',addr:'',phone:'',foot:'Thank you !',upi:'',payee:'',qr:false,color:'#111827',look:'',pin:'',bill:1,rec:1,ret:1,logo:''}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=d}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{alertBox('Could not save on this device. Download a backup.')}};
+let dl=null;window.claude?.use('downloads').then(x=>dl=x);
+function alertBox(t){const d=document.createElement('div');d.className='c';d.style.cssText='position:fixed;left:14px;right:14px;bottom:80px;z-index:3';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3000)}
+const sign=t=>t.t=='bill'||t.t=='open'?1:-1;
+const bal=(c,upto)=>{let s=0;for(const t of S.tx){if(t.c==c)s+=sign(t)*t.amt;if(t.id==upto)break}return s};
+const cu=id=>S.cust.find(c=>c.id==id)||{name:'?'};
+let tab='bills',cid=null,F,q='';
+const VEG=`Onion:ಈರುಳ್ಳಿ,Small Onion:ಸಾಂಬಾರ್ ಈರುಳ್ಳಿ,Spring Onion:ಈರುಳ್ಳಿ ಸೊಪ್ಪು,Potato:ಆಲೂಗಡ್ಡೆ,Sweet Potato:ಗೆಣಸು,Tomato:ಟೊಮೆಟೊ,Carrot:ಕ್ಯಾರೆಟ್,Beans:ಬೀನ್ಸ್,Cluster Beans:ಗೋರಿಕಾಯಿ,Broad Beans:ಚಪ್ಪರದ ಅವರೆಕಾಯಿ,Field Beans:ಅವರೆಕಾಯಿ,Green Peas:ಹಸಿ ಬಟಾಣಿ,Green Chilli:ಹಸಿಮೆಣಸಿನಕಾಯಿ,Capsicum:ದಪ್ಪ ಮೆಣಸಿನಕಾಯಿ,Brinjal:ಬದನೆಕಾಯಿ,Ladies Finger:ಬೆಂಡೆಕಾಯಿ,Cabbage:ಎಲೆಕೋಸು,Cauliflower:ಹೂಕೋಸು,Knol Khol:ನವಿಲುಕೋಸು,Beetroot:ಬೀಟ್ರೂಟ್,Radish:ಮೂಲಂಗಿ,Cucumber:ಸೌತೆಕಾಯಿ,Bottle Gourd:ಸೋರೆಕಾಯಿ,Ridge Gourd:ಹೀರೆಕಾಯಿ,Snake Gourd:ಪಡವಲಕಾಯಿ,Bitter Gourd:ಹಾಗಲಕಾಯಿ,Ash Gourd:ಬೂದು ಕುಂಬಳಕಾಯಿ,Pumpkin:ಸಿಹಿ ಕುಂಬಳಕಾಯಿ,Ivy Gourd:ತೊಂಡೆಕಾಯಿ,Chayote:ಸೀಮೆ ಬದನೆಕಾಯಿ,Drumstick:ನುಗ್ಗೆಕಾಯಿ,Raw Banana:ಬಾಳೆಕಾಯಿ,Raw Mango:ಮಾವಿನಕಾಯಿ,Lemon:ನಿಂಬೆಹಣ್ಣು,Coconut:ತೆಂಗಿನಕಾಯಿ,Ginger:ಶುಂಠಿ,Garlic:ಬೆಳ್ಳುಳ್ಳಿ,Coriander:ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು,Mint:ಪುದೀನ,Curry Leaves:ಕರಿಬೇವು,Spinach:ಪಾಲಕ್ ಸೊಪ್ಪು,Fenugreek Leaves:ಮೆಂತ್ಯ ಸೊಪ್ಪು,Dill Leaves:ಸಬ್ಬಸಿಗೆ ಸೊಪ್ಪು,Amaranth:ದಂಟಿನ ಸೊಪ್ಪು,Yam:ಸುವರ್ಣಗಡ್ಡೆ,Colocasia:ಕೆಸುವಿನ ಗಡ್ಡೆ,Mushroom:ಅಣಬೆ,Sweet Corn:ಸಿಹಿ ಜೋಳ`.split(',').map(x=>x.replace(':',' (')+')');
+function typeVeg(v){const k=v.trim().toLowerCase();$('#iu').value='kg';$('#vs').innerHTML=k?VEG.map((n,i)=>[n,i]).filter(([n])=>n.toLowerCase().includes(k)).slice(0,6).map(([n,i])=>`<button style="display:block;width:100%;text-align:left;border-radius:8px;margin-bottom:4px" onclick="pickVeg(${i})">${n}</button>`).join(''):''}
+function pickVeg(i){$('#in').value=VEG[i];$('#iu').value='kg';$('#vs').innerHTML='';$('#iq').focus()}
+const fresh=(name='',phone='')=>({name,phone,date:today(),items:[],prev:null,prevDate:'',paid:'',rdate:'',mode:''});
+const HINT='📅 Select date';
+const inp=(l,id,v,type='text',x='')=>{const i=`<input id="${id}" type="${type}" value="${E(v)}" ${type=='number'?'inputmode=decimal':''} ${x}>`;return`<label>${l}${type=='date'?`<span class=d data-e="${v?'':HINT}">${i}</span>`:i}</label>`};
+for(const e of['input','change'])document.addEventListener(e,v=>{const t=v.target;if(t.type=='date'&&t.parentNode.classList.contains('d'))t.parentNode.dataset.e=t.value?'':HINT},true);
+function go(t,c){tab=t;cid=c;if(t=='new'){F=fresh(c?cu(c).name:'',c?cu(c).phone:'')}draw();scrollTo(0,0)}
+const before=c=>{let s=0;for(const t of S.tx){if(F.edit&&t.id==F.edit)break;if(t.c==c)s+=sign(t)*t.amt}return s};
+function editBill(id){const b=S.tx.find(t=>t.id==id),c=cu(b.c);F={edit:id,name:c.name,phone:c.phone||'',date:b.date,items:b.items.map(i=>({...i})),prev:null,prevDate:b.prevDate||'',paid:S.tx.find(t=>t.of==id)?.amt||'',mode:b.mode||'Cash',rdate:S.tx.find(t=>t.of==id)?.date||''};shut();tab='new';draw();scrollTo(0,0)}
+function prevDateOf(c,stop){let bill,open;for(const t of S.tx){if(t.id==stop)break;if(t.c!=c)continue;if(t.t=='bill')bill=t.date;if(t.t=='open')open=t.date}return bill||open||''}
+function typeName(v){F.name=v;F.prev=F.prevDate=null;const k=v.trim().toLowerCase(),c=found();
+$('#sg').innerHTML=k&&!c?S.cust.filter(x=>x.name.toLowerCase().includes(k)).slice(0,5).map(x=>`<button style="display:block;width:100%;text-align:left;border-radius:8px;margin-bottom:4px" onclick="pickName('${E(x.id)}')">${E(x.name)} <small class=red>Due ${R(bal(x.id))}</small></button>`).join(''):'';
+const d=c?prevDateOf(c.id,F.edit):'',p=$('#pd');$('#pv').value=sums().prev;p.value=d;p.parentNode.dataset.e=d?'':HINT;summary()}
+function pickName(id){const c=cu(id);F.name=c.name;F.phone=c.phone||'';F.prev=F.prevDate=null;draw()}
+function askMode(){const v=$('#view');v.hidden=false;v.innerHTML=`<div class=c style="margin-top:30vh"><h3>How did you receive ${R(+F.paid)}?</h3><div class=w style="justify-content:center">${['Cash','UPI','Other'].map(m=>`<button class=p onclick="F.mode='${m}';shut();draw()">${m}</button>`).join('')}</div></div>`}
+const found=()=>S.cust.find(c=>c.name.toLowerCase()==F.name.trim().toLowerCase());
+const sums=()=>{const c=found(),cur=F.items.reduce((s,i)=>s+Math.round(i.q*i.r),0),prev=F.prev===null?(c?before(c.id):0):+F.prev;return{cur,prev,total:cur+prev,due:cur+prev-(+F.paid||0)}};
+function summary(){const s=sums();$('#sum').innerHTML=`<div class=r><span>Current bill total</span>${R(s.cur)}</div><div class=r><span>Previous due</span>${R(s.prev)}</div><div class=r><span>Grand total</span>${R(s.total)}</div><h3 class="r red"><span>Balance due</span>${R(s.due)}</h3>`}
+function list(){const k=q.toLowerCase();
+if(tab=='bills')$('#l').innerHTML=S.tx.filter(t=>t.t=='bill'&&(cu(t.c).name+' #'+t.no).toLowerCase().includes(k)).reverse().map(t=>`<div class=c onclick="doc('${E(t.id)}')"><div class=r>${E(cu(t.c).name)}<span>${R(t.amt)}</span></div><div class=r><small>#${E(t.no)} • ${D(t.date)}</small><small class=red>Due ${R(bal(t.c,t.id))}</small></div></div>`).join('')||'<small>No bills yet. Tap New Bill to make one.</small>';
+else $('#l').innerHTML=[...S.cust].sort((a,b)=>a.name.localeCompare(b.name)).filter(c=>(c.name+c.phone).toLowerCase().includes(k)).map(c=>`<div class=c onclick="go('one','${E(c.id)}')">${E(c.name)}<div class=red>Due: ${R(bal(c.id))}</div></div>`).join('')||'<small>No customers yet. Add one, or make a bill.</small>'}
+function draw(){const s=S.set;document.documentElement.dataset.theme=s.look;s.skin??='';document.documentElement.dataset.skin=s.skin;let h='';
+if(tab=='bills'||tab=='cust')h=`<h1>${tab=='bills'?E(s.shop||'Bill Book'):'Customers'}</h1>${tab=='cust'?'<button class=p onclick="editC()">+ Add Customer</button>':''}<input placeholder="Search" oninput="q=this.value;list()"><div id=l></div>`;
+if(tab=='new')h=`<h1>${F.edit?'Edit Bill #'+E(S.tx.find(t=>t.id==F.edit).no):'New Bill #'+E(s.bill)}</h1><div class=c><h3>Customer and date</h3>${inp('Customer name *','nm',F.name,'text','autocomplete=off oninput="typeName(value)"')}<div id=sg></div>${inp('Phone (+91)','ph',F.phone,'tel','oninput="F.phone=value"')}${inp('Bill date','dt',F.date,'date','onchange="F.date=value"')}</div>
+<div class=c><h3>Items (${F.items.length})</h3>${F.items.map((i,n)=>`<div class=r><span>${E(i.n)}<br><small>${E(i.q)} ${E(i.u)} × ₹${E(i.r)}</small></span><span>${R(i.q*i.r)} <button class=x onclick="F.items.splice(${n},1);draw()">✕</button></span></div>`).join('')}<input id=in autocomplete=off oninput="typeVeg(value)" placeholder="Search item (tomato, onion…)"><div id=vs></div><div class=r><input id=iq type=number inputmode=decimal min=0 placeholder=Qty><select id=iu><option>kg<option>pcs<option>bunch<option>bag</select><input id=ir type=number inputmode=decimal min=0 placeholder="Rate ₹"></div><button onclick="addItem()">+ Add item</button></div>
+<div class=c><h3>Previous due</h3>${inp('Previous due (₹)','pv',sums().prev,'number','oninput="F.prev=value;summary()"')}${inp('Previous bill date (optional)','pd',F.prevDate||(found()?prevDateOf(found().id,F.edit):''),'date','onchange="F.prevDate=value"')}</div>
+<div class=c><h3>Amount received now</h3>${inp('Amount (₹)','pa',F.paid,'number','min=0 oninput="F.paid=value;summary()" onchange="if(+value>0)askMode()"')}${inp('Received date','rd',F.rdate||F.date,'date','onchange="F.rdate=value"')}<div class=w>${['Cash','UPI','Other'].map(m=>`<button class="${F.mode==m?'on':''}" onclick="F.mode='${m}';draw()">${m}</button>`).join('')}</div></div><div class=c id=sum></div><button class=p style=width:100% onclick="saveBill()">${F.edit?'Save changes':'Save and share'}</button>`;
+if(tab=='one'){const c=cu(cid);h=`<div class=r><button onclick="go('cust')">← Back</button><span><button onclick="editC('${E(cid)}')">Edit</button> <button class=x onclick="delC()">Delete</button></span></div><div class=c><h1>${E(c.name)}</h1><small>${E([c.phone,c.note].filter(Boolean).join(', '))}</small><br><small>Balance</small><h1 class=red>${R(bal(cid))}</h1><div class=w><button class=p onclick="money('pay')">Record Payment</button><button onclick="go('new','${E(cid)}')">+ New Bill</button><button onclick="money('ret')">Return</button></div></div><div id=form></div>`+S.tx.filter(t=>t.c==cid).reverse().map(t=>`<div class=c><div class=r>${{bill:'Bill #',pay:'Payment REC-',ret:'Return RET-',open:'Opening due '}[t.t]}${E(t.no||'')}<span>${R(t.amt)}</span></div><small>${D(t.date)} • Bal: ${R(bal(cid,t.id))}</small><div class=w>${t.t!='open'?`<button onclick="doc('${E(t.id)}')">View / Share</button>`:''}${t.t=='bill'?`<button onclick="editBill('${E(t.id)}')">Edit</button>`:''}<button class=x onclick="delT('${E(t.id)}')">Delete</button></div></div>`).join('')}
+if(tab=='set'){const f=(l,k,t)=>inp(l,k,s[k],t,`onchange="S.set.${k}=value;save()"`),b=(k,v,l)=>`<button class="${s[k]===v?'on':''}" onclick="S.set.${k}='${v}';save();draw()">${l}</button>`;
+h=`<h1>Settings</h1><div class=c><h3>Shop details</h3>${f('Shop name','shop')}${f('Address','addr')}${f('Phone','phone','tel')}${f('Footer note','foot')}<label>Logo<input type=file accept="image/*" onchange="logo(this.files[0])"></label>${s.logo?'<button onclick="S.set.logo=\'\';save();draw()">Remove logo</button>':''}</div>
+<div class=c><h3>App theme</h3><div class=w>${b('skin','','Classic')+b('skin','modern','Modern')}</div><h3>Appearance</h3><div class=w>${b('look','','System')+b('look','light','Light')+b('look','dark','Dark')}</div><h3>Bill color</h3><div class=w>${b('color','#111827','Black')+b('color','#0f2a5c','Navy')+b('color','#334155','Slate')+b('color','#9a3412','Terracotta')+b('color','#7f1d1d','Maroon')}</div></div>
+<div class=c><h3>Next numbers</h3>${f('Bill','bill','number')}${f('Receipt','rec','number')}${f('Return','ret','number')}</div>
+<div class=c><h3>Payment QR</h3>${f('UPI ID','upi')}${f('Payee name','payee')}<button class="${s.qr?'on':''}" onclick="S.set.qr=!S.set.qr;save();draw()">QR on bill: ${s.qr?'On':'Off'}</button></div>
+<div class=c><h3>Delete PIN</h3>${inp('4 digits. A forgotten PIN can’t be recovered.','pin','','password',`maxlength=4 inputmode=numeric placeholder="${s.pin?'PIN is set':'Not set'}"`)}<button onclick="setPin()">Save PIN</button></div>
+<div class=c><h3>Backup and restore</h3><button onclick="backup()">Download backup</button><label>Restore from file<input type=file accept=.json onchange="restore(this.files[0])"></label></div>`}
+if(s.skin=='modern'&&tab=='bills')h=h.replace('</h1>','</h1>'+hero());
+$('#m').innerHTML=h;if($('#l'))list();if(tab=='new')summary();
+$('#n').innerHTML=[['bills','Bills'],['new','New Bill'],['cust','Customers'],['set','Settings']].map(([k,l])=>`<button class="${tab==k?'on':''}" onclick="q='';go('${k}')">${l}</button>`).join('')}
+function hero(){const sum=a=>a.reduce((n,t)=>n+t.amt,0),now=S.tx.filter(t=>t.date==today()),due=S.cust.map(c=>({c,v:bal(c.id)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+return`<div class=hero>Total to collect<b>${R(due.reduce((n,x)=>n+x.v,0))}</b><div class=r><span>Sales today<br>${R(sum(now.filter(t=>t.t=='bill')))}</span><span>Received today<br>${R(sum(now.filter(t=>t.t=='pay')))}</span></div><div class=r><button onclick="go('new')">+ New Bill</button><button onclick="go('cust')">Customers</button></div></div>`+(due.length?`<div class=c><h3>Highest dues</h3>${due.slice(0,3).map(x=>`<div class=r onclick="go('one','${E(x.c.id)}')"><span>${E(x.c.name)}</span><span class=red>${R(x.v)}</span></div>`).join('')}</div>`:'')}
+function addItem(){const n=$('#in').value.trim(),qt=+$('#iq').value,r=+$('#ir').value;if(!n||!(qt>0)||!(r>0))return alertBox('Enter item, quantity and rate.');F.items.push({n:VEG.find(v=>[v,v.split(' (')[0]].some(a=>a.toLowerCase()==n.toLowerCase()))||n,q:qt,u:$('#iu').value,r});draw()}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function saveBill(){const s=sums();if(!F.name.trim())return alertBox('Enter the customer name.');if(!F.items.length)return alertBox('Add at least one item.');
+if(+F.paid>0&&!F.mode)return askMode();
+let c=found();if(!c){c={id:uid(),name:F.name.trim(),phone:F.phone};S.cust.push(c)}else if(F.phone)c.phone=F.phone;
+const diff=s.prev-before(c.id),adj={id:uid(),t:'open',c:c.id,amt:diff,date:F.prevDate||F.date};
+if(F.edit){const b=S.tx.find(t=>t.id==F.edit),paid=+F.paid||0;let p=S.tx.find(t=>t.of==b.id);if(diff)S.tx.splice(S.tx.indexOf(b),0,adj);Object.assign(b,{c:c.id,date:F.date,amt:s.cur,items:F.items,prevDate:F.prevDate||prevDateOf(c.id,b.id),paid,mode:F.mode});
+if(paid){if(!p){p={id:uid(),t:'pay',no:S.set.rec,date:F.date,of:b.id};S.set.rec=+S.set.rec+1;S.tx.splice(S.tx.indexOf(b)+1,0,p)}Object.assign(p,{c:c.id,amt:paid,mode:F.mode,date:F.rdate||F.date})}else if(p)S.tx.splice(S.tx.indexOf(p),1);
+save();go('bills');doc(b.id);return}
+if(diff)S.tx.push(adj);
+const b={id:uid(),t:'bill',c:c.id,no:S.set.bill,date:F.date,amt:s.cur,items:F.items,prev:s.prev,prevDate:F.prevDate||prevDateOf(c.id),paid:+F.paid||0,mode:F.mode};S.set.bill=+S.set.bill+1;S.tx.push(b);
+if(b.paid){S.tx.push({id:uid(),t:'pay',c:c.id,no:S.set.rec,date:F.rdate||F.date,amt:b.paid,mode:F.mode,prev:s.total,of:b.id});S.set.rec=+S.set.rec+1}save();go('bills');doc(b.id)}
+function money(t){$('#form').innerHTML=`<div class=c><h3>${t=='pay'?'Record payment':'Record return'}</h3>${inp('Amount (₹)','am','','number')}${inp('Date','ad',today(),'date')}${t=='pay'?'<select id=md><option>Cash<option>UPI<option>Other</select>':inp('Items returned','md','')}<button class=p onclick="addMoney('${t}')">Save</button></div>`}
+function addMoney(t){const a=+$('#am').value,k=t=='pay'?'rec':'ret';if(!(a>0))return alertBox('Enter an amount.');const x={id:uid(),t,c:cid,no:S.set[k],date:$('#ad').value,amt:a,mode:$('#md').value,prev:bal(cid)};S.set[k]=+S.set[k]+1;S.tx.push(x);save();draw();doc(x.id)}
+function editC(id){const c=id?cu(id):{name:'',phone:''},t=id?'Edit Customer':'Add Customer';$('#m').innerHTML=`<h1><button aria-label=Back onclick="draw()" style="border:0;background:none;color:var(--ink)">←</button> ${t}</h1>${inp('Customer Name *','cn',c.name,'text','placeholder="Enter customer name"')}${inp('Phone (+91) (Optional)','cp',c.phone,'tel','maxlength=10 placeholder="📞 10-digit mobile number"')}${id?'':inp('Opening / old due amount (₹)','co','0','number','min=0')+inp('Opening Due Date (Optional)','cd','','date')}${inp('Note (Optional)','cm',c.note,'text','placeholder="Optional note"')}`;
+$('#n').innerHTML=`<button onclick="draw()" style="margin:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;color:var(--pri)">Cancel</button><button class=p id=ok style="flex:1.5;margin:12px 12px 12px 0;border-radius:10px;font-size:16px;color:var(--bg)">${id?'Save':'Add Customer'}</button>`;
+scrollTo(0,0);
+$('#ok').onclick=()=>{const name=$('#cn').value.trim();if(!name)return alertBox('Enter a name.');const ph=$('#cp').value.trim(),note=$('#cm').value.trim();if(ph&&ph!=c.phone&&!/^\d{10}$/.test(ph))return alertBox('Enter a 10-digit mobile number.');if(S.cust.some(x=>x.id!=id&&x.name.toLowerCase()==name.toLowerCase()))return alertBox('That name already exists.');if(id)Object.assign(c,{name,phone:ph,note});else{const n={id:uid(),name,phone:ph,note};S.cust.push(n);const o=+$('#co').value;if(o)S.tx.push({id:uid(),t:'open',c:n.id,amt:o,date:$('#cd').value||today()})}save();draw()}}
+function confirmDel(fn){const v=$('#view');v.hidden=false;v.innerHTML=`<div class=c><h3>Delete this? It can’t be undone.</h3>${S.set.pin?'<input id=dp type=password inputmode=numeric placeholder="Delete PIN">':''}<button class=x id=yes>Delete</button> <button onclick="shut()">Cancel</button></div>`;$('#yes').onclick=()=>{if(S.set.pin&&$('#dp').value!=S.set.pin)return alertBox('Wrong PIN.');fn();save();shut();draw()}}
+const shut=()=>$('#view').hidden=true;
+const delT=id=>confirmDel(()=>S.tx=S.tx.filter(t=>t.id!=id&&t.of!=id));
+const delC=()=>confirmDel(()=>{S.tx=S.tx.filter(t=>t.c!=cid);S.cust=S.cust.filter(c=>c.id!=cid);tab='cust'});
+function setPin(){const p=$('#pin').value;if(!/^\d{4}$/.test(p))return alertBox('Enter exactly 4 digits.');const go_=()=>{S.set.pin=p;save();draw();alertBox('PIN saved.')};if(!S.set.pin)return go_();const v=$('#view');v.hidden=false;v.innerHTML='<div class=c><input id=op type=password placeholder="Current PIN"><button id=yes>Confirm</button> <button onclick="shut()">Cancel</button></div>';$('#yes').onclick=()=>{if($('#op').value!=S.set.pin)return alertBox('Wrong PIN.');shut();go_()}}
+function logo(f){if(!f)return;const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const k=Math.min(200/i.width,200/i.height);c.getContext('2d').drawImage(i,0,0,i.width*k,i.height*k);S.set.logo=c.toDataURL();save();draw()};i.src=URL.createObjectURL(f)}
+async function give(blob,name){const f=new File([blob],name,{type:blob.type});
+if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
+const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.append(l);l.click();l.remove()}
+const backup=()=>give(new Blob([JSON.stringify(S)],{type:'application/json'}),'billbook-'+today()+'.json');
+async function restore(f){try{const d=JSON.parse(await f.text());if(!Array.isArray(d.cust)||!Array.isArray(d.tx)||!d.set)throw 0;confirmDel(()=>S=d)}catch{alertBox('That is not a Bill Book backup.')}}
+async function doc(id){const t=S.tx.find(x=>x.id==id),s=S.set,bill=t.t=='bill';await document.fonts.ready;
+const prev=bal(t.c,t.id)-sign(t)*t.amt;
+const items=bill?t.items:[],cv=document.createElement('canvas');cv.width=1080;cv.height=Math.max(1524,900+items.length*81+(s.qr?300:0));const g=cv.getContext('2d');
+const box=(x,y,w,h,f,l)=>{g.beginPath();g.roundRect(x,y,w,h,14);g.fillStyle=f;g.fill();if(l){g.strokeStyle=l;g.lineWidth=2;g.stroke()}};
+const T=(v,x,y,z=23,c='#111827',a='left',w=400,max)=>{g.font=`${w} ${z}px Inter,'Noto Sans Kannada',sans-serif`;g.fillStyle=c;g.textAlign=a;g.fillText(v,x,y,max)};
+g.fillStyle='#fff';g.fillRect(0,0,1080,cv.height);g.fillStyle=s.color;g.fillRect(0,0,1080,158);
+let x=44;if(s.logo){const i=new Image;i.src=s.logo;try{await i.decode();g.drawImage(i,x,29,100,100);x+=120}catch{}}
+T(s.shop,x,70,36,'#fff','left',600,800-x);T(s.addr,x,106,22,'#e5e7eb','left',400,800-x);T(s.phone,x,136,22,'#e5e7eb');
+box(872,28,164,102,'#ffffff26','#ffffff40');T(bill?'BILL NO.':t.t=='pay'?'RECEIPT NO.':'RETURN NO.',1018,60,19,'#fff','right');T((bill?'#':t.t=='pay'?'REC-':'RET-')+t.no,1018,103,34,'#fff','right',600,135);
+box(44,182,992,133,'#f8fafc','#cbd5e1');T(bill?'BILL TO':t.t=='pay'?'BILL TO • PAYMENT RECEIPT':'BILL TO • RETURN',66,222,19);T(cu(t.c).name,66,262,29,'#111827','left',600,650);T(bill?'BILL DATE':'DATE',1014,222,19,'#4b5563','right');T(D(t.date),1014,257,28,'#111827','right',600);if(bill)T(items.length+' items',1014,289,20,'#4b5563','right');
+let y=338;if(bill){g.fillStyle='#374151';g.fillRect(44,y,992,72);[['#',60],['ITEM',122],['QTY',699,'right'],['RATE',830,'right'],['AMOUNT',1016,'right']].forEach(([v,a,b])=>T(v,a,y+44,21,'#fff',b,600));y+=72;
+items.forEach((i,n)=>{T(n+1,60,y+49,20,'#4b5563');T(i.n,122,y+47,23,'#111827','left',400,450);T(i.q+' '+i.u,699,y+49,23,'#111827','right');T('₹'+i.r,830,y+49,21,'#4b5563','right');T(R(i.q*i.r),1016,y+49,23,'#111827','right',600);y+=81;g.fillStyle='#e2e8f0';g.fillRect(44,y,992,2)});y+=22}
+const rows=[];if(bill){rows.push(['Current Bill Total',t.amt]);if(prev){const pd=t.prevDate||prevDateOf(t.c,t.id);rows.push(['Previous Due'+(pd?' ('+D(pd)+')':''),prev,'red'])}rows.push(['Grand Total',t.amt+prev,'bold']);if(t.paid)rows.push([`✔ Received (${t.mode}, ${D(S.tx.find(p=>p.of==t.id)?.date||t.date)})`,t.paid,'blue']);rows.push(['BALANCE DUE',t.amt+prev-t.paid,'due'])}
+else rows.push(['Previous Balance Due',prev,'red'],[t.t=='pay'?`✔ Received (${t.mode})`:'Returned '+t.mode,t.amt,'blue'],['REMAINING BALANCE DUE',prev-t.amt,'due']);
+box(44,y,992,rows.length*72+30,'#f8fafc','#cbd5e1');y+=22;
+for(const[l,v,k]of rows){const col=k=='blue'?'#1d4ed8':k=='red'||k=='due'?'#b91c1c':'#111827';if(k&&k!='bold')box(68,y,944,64,{red:'#fee2e2',blue:'#dbeafe',due:'#fef2f2'}[k],{red:'#fca5a5',blue:'#93c5fd',due:'#fecaca'}[k]);const b=k&&k!='red'?600:400;T(l,88,y+42,k=='blue'?30:25,col,'left',b,650);T(R(v),992,y+43,k=='due'?33:k=='blue'?30:25,col,'right',b);y+=72}
+y+=32;
+if(s.qr&&s.upi){const due=rows.at(-1)[1],qr=qrcode(0,'M');qr.addData(`upi://pay?pa=${encodeURIComponent(s.upi)}&pn=${encodeURIComponent(s.payee)}&cu=INR`+(due>0?'&am='+due:''));qr.make();const n=qr.getModuleCount(),z=Math.floor(240/n);g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))g.fillRect(540-n*z/2+c*z,y+r*z,z,z);y+=n*z+34;T('Scan to pay by UPI',540,y,22,'#4b5563','center');y+=30}
+g.fillStyle='#cbd5e1';g.fillRect(44,y,992,2);T(s.foot,540,y+40,23,'#4b5563','center');
+cv.toBlob(blob=>{const name=(bill?'bill-':t.t+'-')+t.no+'.png',file=new File([blob],name,{type:'image/png'}),v=$('#view');v.hidden=false;v.innerHTML=`<div class=w><button class=p id=sh>Share</button><button id=sv>Save image</button>${bill?`<button onclick="editBill('${E(id)}')">Edit bill</button>`:''}<button onclick="shut()">Close</button></div><img alt="${E(name)}" src="${cv.toDataURL()}">`;
+$('#sv').onclick=()=>give(blob,name);$('#sh').onclick=async()=>{try{if(!navigator.canShare?.({files:[file]}))throw 0;await navigator.share({files:[file]})}catch(e){if(e?.name!='AbortError')give(blob,name)}}})}
+for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});
+document.addEventListener('touchmove',v=>{if(v.touches.length>1)v.preventDefault()},{passive:false});
+draw();
+navigator.serviceWorker?.register('sw.js');
+</script>
