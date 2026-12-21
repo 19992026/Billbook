@@ -32,6 +32,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 .d{display:block;position:relative}.d::after{content:attr(data-e);position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mute);font-size:16px}
 .d:not([data-e=""]) input::-webkit-datetime-edit{opacity:0}
+.bar{position:sticky;bottom:-14px;background:var(--card);border-top:1px solid var(--line);margin:8px -14px -14px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.bar>button{border-radius:10px}.bar div{grid-column:1/-1;display:flex;gap:6px}.bar div button{flex:1;border-radius:10px;font-size:12px;padding:10px 2px}
 </style>
 <main id="m"></main><nav id="n"></nav><div id="view" hidden></div>
 <script>
@@ -135,8 +136,18 @@ for(const[l,v,k]of rows){const col=k=='blue'?'#1d4ed8':k=='red'||k=='due'?'#b91c
 y+=32;
 if(s.qr&&s.upi){const due=rows.at(-1)[1],qr=qrcode(0,'M');qr.addData(`upi://pay?pa=${encodeURIComponent(s.upi)}&pn=${encodeURIComponent(s.payee)}&cu=INR`+(due>0?'&am='+due:''));qr.make();const n=qr.getModuleCount(),z=Math.floor(240/n);g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))g.fillRect(540-n*z/2+c*z,y+r*z,z,z);y+=n*z+34;T('Scan to pay by UPI',540,y,22,'#4b5563','center');y+=30}
 g.fillStyle='#cbd5e1';g.fillRect(44,y,992,2);T(s.foot,540,y+40,23,'#4b5563','center');
-cv.toBlob(blob=>{const name=(bill?'bill-':t.t+'-')+t.no+'.png',file=new File([blob],name,{type:'image/png'}),v=$('#view');v.hidden=false;v.innerHTML=`<div class=w><button class=p id=sh>Share</button><button id=sv>Save image</button>${bill?`<button onclick="editBill('${E(id)}')">Edit bill</button>`:''}<button onclick="shut()">Close</button></div><img alt="${E(name)}" src="${cv.toDataURL()}">`;
-$('#sv').onclick=()=>give(blob,name);$('#sh').onclick=async()=>{try{if(!navigator.canShare?.({files:[file]}))throw 0;await navigator.share({files:[file]})}catch(e){if(e?.name!='AbortError')give(blob,name)}}})}
+const base=(bill?'bill-':t.t+'-')+t.no,url=cv.toDataURL('image/jpeg',.92),raw=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0));
+const jpg=new File([raw],base+'.jpg',{type:'image/jpeg'}),pdf=new File([makePdf(raw,cv.width,cv.height)],base+'.pdf',{type:'application/pdf'});
+const share=async f=>{try{if(!navigator.canShare?.({files:[f]}))throw 0;await navigator.share({files:[f]})}catch(e){if(e?.name!='AbortError')give(f,f.name)}};
+const ph=String(cu(t.c).phone||'').replace(/\D/g,'').slice(-10),msg=`${s.shop}\n${bill?'Bill #':t.t=='pay'?'Receipt REC-':'Return RET-'}${t.no} (${D(t.date)})\nAmount: ${R(t.amt)}\nBalance due: ${R(rows.at(-1)[1])}`;
+const v=$('#view');v.hidden=false;v.scrollTop=0;
+v.innerHTML=`<div class=r><span><button aria-label=Back onclick="shut()">←</button> ${bill?'Bill #':t.t=='pay'?'REC-':'RET-'}${E(t.no)}</span><span>${bill?`<button onclick="editBill('${E(id)}')">✏️ Edit</button> `:''}<button aria-label=Delete onclick="delT('${E(id)}')">🗑️</button> <button aria-label=Close onclick="shut()">✕</button></span></div><img alt="${E(base)}" src="${url}" style="border-radius:12px"><div class=bar><button class=p id=wa>WhatsApp</button><button id=wb style="background:#334155;color:#fff">WA Business</button><div><button id=sj>Share JPEG</button><button id=sp>Share PDF</button><button id=sc ${ph.length==10?'':'disabled style=opacity:.4'}>Send to Customer</button><button id=sv>Save</button></div></div>`;
+$('#wa').onclick=$('#wb').onclick=$('#sj').onclick=()=>share(jpg);$('#sp').onclick=()=>share(pdf);$('#sv').onclick=()=>give(jpg,jpg.name);
+$('#sc').onclick=()=>window.open(`https://wa.me/91${ph}?text=${encodeURIComponent(msg)}`,'_blank')}
+function makePdf(jpg,w,h){const W=595,H=Math.round(595*h/w),parts=[],off=[];let n=0;const add=x=>{const u=typeof x=='string'?new TextEncoder().encode(x):x;parts.push(u);n+=u.length},obj=(i,x)=>{off[i]=n;add(`${i} 0 obj\n${x}\nendobj\n`)},c=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+off[4]=n;add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);add(jpg);add('\nendstream\nendobj\n');
+obj(5,`<</Length ${c.length}>>\nstream\n${c}\nendstream`);const x=n;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
 for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});
 document.addEventListener('touchmove',v=>{if(v.touches.length>1)v.preventDefault()},{passive:false});
 draw();
