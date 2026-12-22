@@ -27,9 +27,9 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 </style>
 <main id="m"></main><nav id="n"></nav><div id="view" hidden></div>
 <script>
-const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=n=>'₹'+Math.round(n).toLocaleString('en-IN'),
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=n=>(n<-0.5?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN'),
 today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),D=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
-const VERSION='0.3';
+const VERSION='0.4';
 const KEY='billbook1';let S={cust:[],tx:[],set:{shop:'My Vegetable Shop',addr:'',phone:'',foot:'Thank you !',upi:'',payee:'',qr:false,color:'#111827',look:'',pin:'',bill:1,rec:1,ret:1,logo:''}};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=d}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{alertBox('Could not save on this device. Download a backup.')}};
@@ -88,8 +88,8 @@ const found=()=>S.cust.find(c=>c.name.toLowerCase()==F.name.trim().toLowerCase()
 const sums=()=>{const c=found(),cur=F.items.reduce((s,i)=>s+Math.round(i.q*i.r),0),prev=!usePrev()?0:F.prev===null?(c?before(c.id):0):+F.prev;return{cur,prev,total:cur+prev,due:cur+prev-paidTotal()}};
 function summary(){const s=sums();$('#sum').innerHTML=`<div class=r><span>Current bill total</span>${R(s.cur)}</div><div class=r><span>Previous due</span>${R(s.prev)}</div><div class=r><span>Grand total</span>${R(s.total)}</div><h3 class="r red"><span>Balance due</span>${R(s.due)}</h3>`}
 function renderList(){const k=q.toLowerCase();
-if(tab=='bills')$('#l').innerHTML=S.tx.filter(t=>t.t=='bill'&&(cu(t.c).name+' #'+t.no).toLowerCase().includes(k)).reverse().map(t=>`<div class=c onclick="doc('${E(t.id)}')"><div class=r>${E(cu(t.c).name)}<span>${R(t.amt)}</span></div><div class=r><small>#${E(t.no)} • ${D(t.date)}</small><small class=red>Due ${R(bal(t.c,t.id))}</small></div></div>`).join('')||'<small>No bills yet. Tap New Bill to make one.</small>';
-else $('#l').innerHTML=[...S.cust].sort((a,b)=>a.name.localeCompare(b.name)).filter(c=>(c.name+c.phone).toLowerCase().includes(k)).map(c=>`<div class=c onclick="go('one','${E(c.id)}')">${E(c.name)}<div class=red>Due: ${R(bal(c.id))}</div></div>`).join('')||'<small>No customers yet. Add one, or make a bill.</small>'}
+if(tab=='bills')$('#l').innerHTML=S.tx.filter(t=>t.t=='bill'&&(cu(t.c).name+' #'+t.no).toLowerCase().includes(k)).reverse().map(t=>`<div class=c onclick="doc('${E(t.id)}')"><div class=r>${E(cu(t.c).name)}<span>${R(t.amt)}</span></div><div class=r><small>#${E(t.no)} • ${D(t.date)}</small><small class=red>Due ${R(bal(t.c,(S.tx.find(x=>x.of==t.id)||t).id))}</small></div></div>`).join('')||'<small>No bills yet. Tap New Bill to make one.</small>';
+else $('#l').innerHTML=[...S.cust].sort((a,b)=>a.name.localeCompare(b.name)).filter(c=>(c.name+c.phone).toLowerCase().includes(k)).map(c=>`<div class=c onclick="go('one','${E(c.id)}')">${E(c.name)}<div class=red>${bal(c.id)<0?'Advance: '+R(-bal(c.id)):'Due: '+R(bal(c.id))}</div></div>`).join('')||'<small>No customers yet. Add one, or make a bill.</small>'}
 function draw(){const s=S.set;document.documentElement.dataset.theme=s.look;delete s.skin;delete document.documentElement.dataset.skin;let h='';
 if(tab=='bills'||tab=='cust')h=`<h1 style="display:flex;justify-content:space-between;align-items:center;gap:8px">${tab=='bills'?E(s.shop||'Bill Book')+'<button aria-label="Download backup" title="Download backup" onclick="backup()" style="border:0;background:none;padding:2px;line-height:0;color:var(--ink)"><svg width=22 height=22 viewBox="0 0 24 24" fill=currentColor aria-hidden=true><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg></button>':'Customers'}</h1>${tab=='cust'?'<button class=p onclick="editC()">+ Add Customer</button>':''}<input placeholder="Search" oninput="q=this.value;renderList()"><div id=l></div>`;
 if(tab=='new')h=`<h1>${F.edit?'Edit Bill #'+E(S.tx.find(t=>t.id==F.edit).no):'New Bill #'+E(s.bill)}</h1><div class=c><h3>Customer and date</h3>${inp('Customer name *','nm',F.name,'text','autocomplete=off enterkeyhint=next onkeydown="nameKey(event)" oninput="typeName(value)"')}<div id=sg></div>${inp('Phone (+91)','ph',F.phone,'tel','tabindex=-1 oninput="F.phone=value"')}${inp('Bill date','dt',F.date,'date','onchange="F.date=value"')}</div>
@@ -118,7 +118,7 @@ save();go('one',cid);doc(x.id);alertBox('Return saved. Balance updated.')}
 function rateKey(e){if(e.key!='Enter')return;e.preventDefault();const L=(tab=='ret'?RT:F).items,n=L.length;addItem();if(L.length>n)$('#in').focus()}
 function addItem(){const n=$('#in').value.trim(),qt=+$('#iq').value,r=+$('#ir').value;if(!n||!(qt>0)||!(r>0))return alertBox('Enter item, quantity and rate.');(tab=='ret'?RT:F).items.push({n:allVeg().find(v=>[v,v.split(' (')[0]].some(a=>a.toLowerCase()==n.toLowerCase()))||n,q:qt,u:$('#iu').value,r});draw()}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function saveBill(){const s=sums();if(!F.name.trim())return alertBox('Enter the customer name.');if(!F.items.length)return alertBox('Add at least one item.');
+function saveBill(){const s=sums();if(!F.name.trim())return alertBox('Enter the customer name.');if(F.phone&&F.phone.replace(/\D/g,'').length<10)return alertBox('Enter a 10-digit phone number, or leave it empty.');if(!F.date)F.date=today();if(!F.items.length)return alertBox('Add at least one item.');
 const miss=F.pays.findIndex(p=>+p.amt>0&&!p.mode);if(miss>=0)return askMode(miss);const pays=F.pays.filter(p=>+p.amt>0).map(p=>({amt:+p.amt,mode:p.mode,date:p.date||F.date,note:p.note||''})),ptot=paySum(pays);
 let c=found();if(!c){c={id:uid(),name:F.name.trim(),phone:F.phone};S.cust.push(c)}else if(F.phone)c.phone=F.phone;
 const up=usePrev();c.noPrev=!up;const diff=up?s.prev-before(c.id):0,adj={id:uid(),t:'open',c:c.id,amt:diff,date:F.prevDate||F.date};
@@ -144,7 +144,7 @@ async function give(blob,name){const f=new File([blob],name,{type:blob.type});
 if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
 const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.append(l);l.click();l.remove()}
 const backup=()=>{alertBox('Downloading backup…');return give(new Blob([JSON.stringify(S)],{type:'application/json'}),'billbook-'+today()+'.json')};
-async function restore(f){try{const d=JSON.parse(await f.text());if(!Array.isArray(d.cust)||!Array.isArray(d.tx)||!d.set)throw 0;confirmDel(()=>{S={...d,set:{...S.set,...d.set}};alertBox(`Restored ${S.cust.length} customers and ${S.tx.filter(t=>t.t=='bill').length} bills.`)},`Restore ${d.cust.length} customers? This replaces the data on this phone.`,'Restore')}catch{alertBox('That is not a Bill Book backup.')}}
+async function restore(f){try{const d=JSON.parse(await f.text());if(!Array.isArray(d.cust)||!Array.isArray(d.tx)||!d.set||![...d.cust.map(c=>c.id),...d.tx.flatMap(t=>[t.id,t.c,t.of].filter(Boolean))].every(i=>/^[\w-]+$/.test(i)))throw 0;confirmDel(()=>{S={...d,set:{...S.set,...d.set}};alertBox(`Restored ${S.cust.length} customers and ${S.tx.filter(t=>t.t=='bill').length} bills.`)},`Restore ${d.cust.length} customers? This replaces the data on this phone.`,'Restore')}catch{alertBox('That is not a Bill Book backup.')}}
 async function doc(id){const t=S.tx.find(x=>x.id==id),s=S.set,bill=t.t=='bill';await document.fonts.ready;
 const prev=t.noPrev?0:bal(t.c,t.id)-sign(t)*t.amt;
 const items=t.items||[],cv=document.createElement('canvas');cv.width=1080;cv.height=Math.max(1524,900+items.length*81+(s.qr?300:0));const g=cv.getContext('2d');
@@ -162,7 +162,7 @@ else rows.push(['Previous Balance Due',prev,'red'],...(t.t=='pay'?(t.pays?.lengt
 box(44,y,992,rows.length*72+30,'#f8fafc','#cbd5e1');y+=22;
 for(const[l,v,k]of rows){const col=k=='violet'?'#6d28d9':k=='blue'||k=='total'?'#1d4ed8':k=='red'||k=='due'?'#b91c1c':'#111827';if(k&&k!='bold'&&k!='total')box(68,y,944,64,{red:'#fee2e2',blue:'#dbeafe',violet:'#ede9fe',due:'#fef2f2'}[k],{red:'#fca5a5',blue:'#93c5fd',violet:'#c4b5fd',due:'#fecaca'}[k]);const b=k&&k!='red'?600:400;T(l,88,y+42,k=='blue'||k=='violet'?30:25,col,'left',b,650);T(R(v),992,y+43,k=='due'?33:k=='blue'||k=='violet'?30:25,col,'right',b);y+=72}
 y+=32;
-if(s.qr&&s.upi){const due=rows.at(-1)[1],qr=qrcode(0,'M');qr.addData(`upi://pay?pa=${encodeURIComponent(s.upi)}&pn=${encodeURIComponent(s.payee)}&cu=INR`+(due>0?'&am='+due:''));qr.make();const n=qr.getModuleCount(),z=Math.floor(240/n);g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))g.fillRect(540-n*z/2+c*z,y+r*z,z,z);y+=n*z+34;T('Scan to pay by UPI',540,y,22,'#4b5563','center');y+=30}
+if(s.qr&&s.upi&&typeof qrcode!='undefined'){const due=rows.at(-1)[1],qr=qrcode(0,'M');qr.addData(`upi://pay?pa=${encodeURIComponent(s.upi)}&pn=${encodeURIComponent(s.payee)}&cu=INR`+(due>0?'&am='+due:''));qr.make();const n=qr.getModuleCount(),z=Math.floor(240/n);g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))g.fillRect(540-n*z/2+c*z,y+r*z,z,z);y+=n*z+34;T('Scan to pay by UPI',540,y,22,'#4b5563','center');y+=30}
 g.fillStyle='#cbd5e1';g.fillRect(44,y,992,2);T(s.foot,540,y+40,23,'#4b5563','center');T('Printed on '+D(today()),540,cv.height-22,15,'#9ca3af','center');
 const base=(bill?'bill-':t.t+'-')+t.no,url=cv.toDataURL('image/jpeg',.92),raw=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0));
 const jpg=new File([raw],base+'.jpg',{type:'image/jpeg'}),pdf=new File([makePdf(raw,cv.width,cv.height)],base+'.pdf',{type:'application/pdf'});
