@@ -55,7 +55,11 @@ function prevDateOf(c,stop){let bill,open;for(const t of S.tx){if(t.id==stop)bre
 function usePrev(){if(F.usePrev!=null)return F.usePrev;const c=found();return!(c&&c.noPrev)}
 function syncPrev(){const on=usePrev();$('#up').checked=on;$('#pv').disabled=$('#pd').disabled=!on}
 function togglePrev(on){F.usePrev=on;const c=found();if(c){c.noPrev=!on;save()}F.prev=null;syncPrev();$('#pv').value=sums().prev;summary()}
-function nameKey(e){if(e.key=='Enter'){e.preventDefault();$('#dt').focus()}}
+function openDate(){const e=$('#dt');if(!e)return;e.focus();try{e.showPicker()}catch{}}
+function nameKey(e){if(e.key=='Enter'){e.preventDefault();openDate()}}
+let lastTap=0,prevF='';
+addEventListener('pointerdown',()=>lastTap=Date.now(),true);addEventListener('focusout',e=>prevF=e.target.id,true);
+addEventListener('focusin',e=>{if(tab=='new'&&e.target.id=='in'&&prevF=='nm'&&Date.now()-lastTap>600)openDate()},true);
 function typeName(v){F.name=v;F.prev=F.prevDate=F.usePrev=null;const k=v.trim().toLowerCase(),c=found();
 $('#sg').innerHTML=k&&!c?S.cust.filter(x=>x.name.toLowerCase().includes(k)).slice(0,5).map(x=>`<button style="display:block;width:100%;text-align:left;border-radius:8px;margin-bottom:4px" onclick="pickName('${E(x.id)}')">${E(x.name)} <small class=red>Due ${R(bal(x.id))}</small></button>`).join(''):'';
 const d=c?prevDateOf(c.id,F.edit):'',p=$('#pd');$('#pv').value=sums().prev;p.value=d;p.parentNode.dataset.e=d?'':HINT;syncPrev();summary()}
