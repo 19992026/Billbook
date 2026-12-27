@@ -52,7 +52,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 [data-skin=android] nav button.on .ind{background:var(--sel)}
 [data-skin=android] nav button.p{background:var(--pri);color:var(--op);padding:12px 24px;flex-direction:row;justify-content:center;border-radius:20px}
 [data-skin=android] .fab{display:flex;position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:2;gap:12px;align-items:center;height:56px;padding:0 20px 0 16px;border:0;border-radius:16px;background:var(--sel);color:var(--ink);box-shadow:0 3px 8px #0004,0 1px 3px #0003}
-[data-skin=android] body>.c{background:#303030;color:#f5f5f5;border:0;border-radius:4px;box-shadow:0 3px 8px #0005}
+[data-skin=android] body>.c{pointer-events:none;background:#303030;color:#f5f5f5;border:0;border-radius:4px;box-shadow:0 3px 8px #0005}
 [data-skin=android] #view>.c{border-radius:28px;box-shadow:0 8px 24px #0004}
 [data-skin=android] .bar{background:var(--card);border-top:0}
 @keyframes sl{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}@keyframes sr{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
@@ -74,7 +74,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=n=>(n<-0.5?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN'),
 today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),D=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
-const VERSION='1.4';
+const VERSION='1.5';
 const KEY='billbook1';let S={cust:[],tx:[],set:{shop:'My Vegetable Shop',addr:'',phone:'',foot:'Thank you !',upi:'',payee:'',qr:false,color:'#111827',look:'',pin:'',bill:1,rec:1,ret:1,logo:''}};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=d}catch{}
 S.set.skin='android';
@@ -148,7 +148,7 @@ h=`<div class=r style="justify-content:flex-start"><button data-ib aria-label=Ba
 if(tab=='set'){const f=(l,k,t)=>inp(l,k,s[k],t,`onchange="S.set.${k}=value;save()"`),b=(k,v,l)=>`<button class="${s[k]===v?'on':''}" onclick="S.set.${k}='${v}';save();draw()">${l}</button>`;
 h=`<h1 class=r>Settings<small>v${VERSION}</small></h1><div class=c><h3>Shop details</h3>${f('Shop name','shop')}${f('Address','addr')}${f('Phone','phone','tel')}${f('Footer note','foot')}<label>Logo<input type=file accept="image/*" onchange="logo(this.files[0])"></label>${s.logo?'<button onclick="S.set.logo=\'\';save();draw()">Remove logo</button>':''}</div>
 <div class=c><h3>Appearance</h3><div class=w>${b('look','','System')+b('look','light','Light')+b('look','dark','Dark')}</div><h3>Bill color</h3><div class=w>${b('color','#111827','Black')+b('color','#0f2a5c','Navy')+b('color','#334155','Slate')+b('color','#9a3412','Terracotta')+b('color','#7f1d1d','Maroon')}</div></div>
-<div class=c><h3>Next numbers</h3>${f('Bill','bill','number')}${f('Receipt','rec','number')}${f('Return','ret','number')}</div>
+<div class=c><h3>Next numbers</h3>${f('Bill','bill','number')}${f('Receipt','rec','number')}${f('Return','ret','number')}<label style="display:flex;gap:12px;align-items:center;color:var(--ink);font-size:16px;margin-top:12px"><input type=checkbox style="width:22px;height:22px;padding:0;margin:0" ${s.showNo!==false?'checked':''} onchange="S.set.showNo=checked;save()"> Show Bill Number on Bill</label></div>
 <div class=c><h3>Payment QR</h3>${f('UPI ID','upi')}${f('Payee name','payee')}<button class="${s.qr?'on':''}" onclick="S.set.qr=!S.set.qr;save();draw()">QR on bill: ${s.qr?'On':'Off'}</button></div>
 <div class=c><h3>Delete PIN</h3>${inp('4 digits. A forgotten PIN can’t be recovered.','pin','','password',`maxlength=4 inputmode=numeric placeholder="${s.pin?'PIN is set':'Not set'}"`)}<button onclick="setPin()">Save PIN</button></div>
 <div class=c><h3>Backup and restore</h3><button onclick="backup()">Download backup</button><label>Restore from file<input type=file onchange="restore(this.files[0]);this.value=''"></label></div><div class=c><h3>About</h3><small>Bill Book stores all bills, customers, payments, returns and settings offline on this device.</small><div class=r><span>Version</span><b>${VERSION}</b></div></div>`}
@@ -188,10 +188,10 @@ let c=found();if(!c){c={id:uid(),name:F.name.trim(),phone:F.phone};S.cust.push(c
 const up=usePrev();c.noPrev=!up;const diff=up?s.prev-before(c.id):0,adj={id:uid(),t:'open',c:c.id,amt:diff,date:F.prevDate||F.date};
 if(F.edit){const b=S.tx.find(t=>t.id==F.edit),paid=ptot;let p=S.tx.find(t=>t.of==b.id);if(diff)S.tx.splice(S.tx.indexOf(b),0,adj);Object.assign(b,{c:c.id,date:F.date,amt:s.cur,items:F.items,noPrev:!up,prevDate:F.prevDate||prevDateOf(c.id,b.id),paid,mode:pays[0]?.mode||''});
 if(paid){if(!p){p={id:uid(),t:'pay',no:S.set.rec,date:F.date,of:b.id};S.set.rec=+S.set.rec+1;S.tx.splice(S.tx.indexOf(b)+1,0,p)}Object.assign(p,{c:c.id,amt:paid,mode:pays[0].mode,date:pays[0].date,pays})}else if(p)S.tx.splice(S.tx.indexOf(p),1);
-save();go('bills');doc(b.id);return}
+save();F=fresh();go('bills');doc(b.id);return}
 if(diff)S.tx.push(adj);
 const b={id:uid(),t:'bill',c:c.id,no:S.set.bill,date:F.date,amt:s.cur,items:F.items,prev:s.prev,noPrev:!up,prevDate:up?(F.prevDate||prevDateOf(c.id)):'',paid:ptot,mode:pays[0]?.mode||''};S.set.bill=+S.set.bill+1;S.tx.push(b);
-if(b.paid){S.tx.push({id:uid(),t:'pay',c:c.id,no:S.set.rec,date:pays[0].date,amt:b.paid,mode:pays[0].mode,pays,prev:s.total,of:b.id});S.set.rec=+S.set.rec+1}save();go('bills');doc(b.id)}
+if(b.paid){S.tx.push({id:uid(),t:'pay',c:c.id,no:S.set.rec,date:pays[0].date,amt:b.paid,mode:pays[0].mode,pays,prev:s.total,of:b.id});S.set.rec=+S.set.rec+1}save();F=fresh();go('bills');doc(b.id)}
 function money(){PY=[{...blankPay(),mode:'Cash'}];payForm()}
 function editC(id){inSub=true;$('#fabh').innerHTML='';const c=id?cu(id):{name:'',phone:''},t=id?'Edit Customer':'Add Customer';$('#m').innerHTML=`<h1><button data-ib aria-label=Back onclick="draw()" style="border:0;background:none;color:var(--ink)">${I('back','←')}</button> ${t}</h1>${inp('Customer Name *','cn',c.name,'text','placeholder="Enter customer name"')}${inp('Phone (+91) (Optional)','cp',c.phone,'tel','maxlength=10 placeholder="'+(S.set.skin=='android'?'':'📞 ')+'10-digit mobile number"')}${id?'':inp('Opening / old due amount (₹)','co','0','number','min=0')+inp('Opening Due Date (Optional)','cd','','date')}${inp('Note (Optional)','cm',c.note,'text','placeholder="Optional note"')}`;
 $('#n').innerHTML=`<button class=na onclick="draw()" style="margin:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;color:var(--pri)">Cancel</button><button class="p na" id=ok style="flex:1.5;margin:12px 12px 12px 0;border-radius:10px;font-size:16px;color:var(--bg)">${id?'Save':'Add Customer'}</button>`;
@@ -216,7 +216,7 @@ const T=(v,x,y,z=23,c='#111827',a='left',w=400,max)=>{g.font=`${w} ${z}px Inter,
 g.fillStyle='#fff';g.fillRect(0,0,1080,cv.height);g.fillStyle=s.color;g.fillRect(0,0,1080,158);
 let x=44;if(s.logo){const i=new Image;i.src=s.logo;try{await i.decode();g.drawImage(i,x,29,100,100);x+=120}catch{}}
 T(s.shop,x,70,36,'#fff','left',600,800-x);T(s.addr,x,106,22,'#e5e7eb','left',400,800-x);T(s.phone,x,136,22,'#e5e7eb');
-box(872,28,164,102,'#ffffff26','#ffffff40');T(bill?'BILL NO.':t.t=='pay'?'RECEIPT NO.':'RETURN NO.',1018,60,19,'#fff','right');T((bill?'#':t.t=='pay'?'REC-':'RET-')+t.no,1018,103,34,'#fff','right',600,135);
+if(!bill||s.showNo!==false){box(872,28,164,102,'#ffffff26','#ffffff40');T(bill?'BILL NO.':t.t=='pay'?'RECEIPT NO.':'RETURN NO.',1018,60,19,'#fff','right');T((bill?'#':t.t=='pay'?'REC-':'RET-')+t.no,1018,103,34,'#fff','right',600,135)}
 box(44,182,992,133,'#f8fafc','#cbd5e1');if(t.t=='ret'){T('BILL TO',66,222,19);T('RETURN RECEIPT',66+g.measureText('BILL TO').width+14,222,19,'#6d28d9')}else T(bill?'BILL TO':t.t=='pay'?'BILL TO • PAYMENT RECEIPT':'BILL TO • RETURN',66,222,19);T(cu(t.c).name,66,262,29,'#111827','left',600,650);T(bill?'BILL DATE':t.t=='ret'?'RETURN DATE':'DATE',1014,222,19,'#4b5563','right');T(D(t.date),1014,257,28,'#111827','right',600);if(items.length)T(items.length+(items.length==1?' item':' items'),1014,289,20,'#4b5563','right');
 let y=338;if(bill||items.length){g.fillStyle='#374151';g.fillRect(44,y,992,72);[['#',60],[bill?'ITEM':'RETURNED ITEM',122],['QTY',699,'right'],['RATE',830,'right'],['AMOUNT',1016,'right']].forEach(([v,a,b])=>T(v,a,y+44,21,'#fff',b,600));y+=72;
 items.forEach((i,n)=>{T(n+1,60,y+49,20,'#4b5563');T((i.bags?i.bags+' ':'')+i.n,122,y+47,23,'#111827','left',400,450);T(i.q+' '+i.u,699,y+49,23,'#111827','right');T('₹'+i.r,830,y+49,21,'#4b5563','right');T(R(i.q*i.r),1016,y+49,23,'#111827','right',600);y+=81;g.fillStyle='#e2e8f0';g.fillRect(44,y,992,2)});y+=22}
