@@ -74,7 +74,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=n=>(n<-0.5?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN'),
 today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),D=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
-const VERSION='1.8';
+const VERSION='1.9';
 const lamt=(q,r)=>Math.round(+(q*r).toFixed(6));
 const KEY='billbook1';let S={cust:[],tx:[],set:{shop:'My Vegetable Shop',addr:'',phone:'',foot:'Thank you !',upi:'',payee:'',qr:false,color:'#111827',look:'',pin:'',bill:1,rec:1,ret:1,logo:''}};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=d}catch{}
@@ -91,7 +91,7 @@ const allVeg=()=>VEG.concat(S.custom||[]);
 function typeVeg(v){const k=v.trim().toLowerCase();if(!(tab=='new'&&F.editIdx!=null))$('#iu').value='kg';$('#vs').innerHTML=k?allVeg().map((n,i)=>[n,i]).filter(([n])=>n.toLowerCase().includes(k)).slice(0,6).map(([n,i])=>`<div style="display:flex;gap:6px;margin-bottom:4px"><button tabindex=-1 style="flex:1;text-align:left;border-radius:8px" onclick="pickVeg(${i})">${E(n)}</button>${i<VEG.length?'':`<button data-ib class=x aria-label="Delete saved item" onclick="delVeg(${i-VEG.length})">${I('del','🗑️')}</button>`}</div>`).join(''):''}
 function saveVeg(){const n=$('#in').value.trim();if(!n)return alertBox('Type an item name first.');if(allVeg().some(v=>[v,v.split(' (')[0]].some(a=>a.toLowerCase()==n.toLowerCase())))return alertBox('Already in suggestions.');(S.custom??=[]).push(n);save();$('#vs').innerHTML='';alertBox('Saved to suggestions.')}
 function delVeg(i){S.custom.splice(i,1);save();typeVeg($('#in').value);alertBox('Deleted from suggestions.')}
-function pickVeg(i){$('#in').value=allVeg()[i];$('#iu').value='kg';$('#vs').innerHTML='';($('#ibg')||$('#iq')).focus()}
+function pickVeg(i){$('#in').value=allVeg()[i];$('#iu').value='kg';$('#vs').innerHTML='';($('#ibt')||$('#iq')).focus()}
 const fresh=(name='',phone='')=>({name,phone,date:today(),items:[],prev:null,usePrev:null,prevDate:'',pays:[{amt:'',mode:'',date:'',note:''}]});
 const HINT='📅 Select date';
 const inp=(l,id,v,type='text',x='')=>{const i=`<input id="${id}" type="${type}" value="${E(v)}" ${type=='number'?'inputmode=decimal':''} ${x}>`;return`<label>${l}${type=='date'?`<span class=d data-e="${v?'':HINT}" data-t="${v?'':'Select date'}">${i}</span>`:i}</label>`};
@@ -173,16 +173,16 @@ function anim(){const m=$('#m'),a=TABS.indexOf(lastTab),b=TABS.indexOf(tab);last
 function swipe(t){if(Date.now()-lastSw<300)return;lastSw=Date.now();scrollTo(0,0);q='';if(t=='new'&&F&&(F.items.length||F.name)){tab='new';draw()}else go(t)}
 addEventListener('touchstart',e=>{const t=e.touches[0];tx0=e.touches.length>1?NaN:t.clientX;ty0=t.clientY;tt0=e.target},{passive:true});
 addEventListener('touchend',e=>{if(S.set.skin!='android'||inSub||!$('#view').hidden)return;const t=e.changedTouches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;if(!(Math.abs(dx)>=70)||Math.abs(dy)>Math.abs(dx)/1.5||tt0?.closest?.('input,select,.bar'))return;const i=TABS.indexOf(tab),j=i+(dx<0?1:-1);if(i<0||j<0||j>3)return;swipe(TABS[j])},{passive:true});
-function bagUi(){return tab=='new'?'<input id=ibg type=text autocomplete=off maxlength=12 enterkeyhint=next onkeydown="itemKey(event,\'ibg\')" placeholder="Bags" style="margin-bottom:6px">':''}
+function bagUi(){return tab=='new'?'<div class=r style="margin-bottom:6px"><input id=ibt type=number inputmode=numeric min=0 step=1 enterkeyhint=next onkeydown="itemKey(event,\'ibt\')" placeholder="Total Bags"><input id=ibs type=number inputmode=numeric min=0 step=1 enterkeyhint=next onkeydown="itemKey(event,\'ibs\')" placeholder="Sold Bags"></div>':''}
 function itemKey(e,id){if(e.key!='Enter')return;e.preventDefault();
 if(id=='in'){const b=$('#vs button'),v=$('#in').value.trim().toLowerCase();if(b&&v&&!allVeg().some(x=>x.toLowerCase()==v||x.split(' (')[0].toLowerCase()==v)){b.click();return}}
-if(id=='ir')return addItem();($(id=='in'?'#ibg':id=='ibg'?'#iq':'#ir')||$('#iq')).focus()}
+if(id=='ir')return addItem();($(id=='in'?'#ibt':id=='ibt'?'#ibs':id=='ibs'?'#iq':'#ir')||$('#iq')).focus()}
 function addTo(it){if(tab=='new'&&F.editIdx!=null&&F.items[F.editIdx]){F.items[F.editIdx]=it;F.editIdx=null}else(tab=='ret'?RT:F).items.push(it)}
-function fillEdit(f){const i=F.items[F.editIdx];if(!i){F.editIdx=null;return}$('#in').value=i.n;if($('#ibg'))$('#ibg').value=i.bags||'';$('#iq').value=i.q;$('#iu').value=i.u;$('#ir').value=i.r;$('#vs').innerHTML='';$('#addb').textContent='Update Item';$('#cnx').style.display='';if(f){$('#in').scrollIntoView({block:'center'});$('#in').focus()}}
+function fillEdit(f){const i=F.items[F.editIdx];if(!i){F.editIdx=null;return}$('#in').value=i.n;if($('#ibt')){const bp=String(i.bags||'').split('/');$('#ibt').value=bp[0]||'';$('#ibs').value=bp[1]||''}$('#iq').value=i.q;$('#iu').value=i.u;$('#ir').value=i.r;$('#vs').innerHTML='';$('#addb').textContent='Update Item';$('#cnx').style.display='';if(f){$('#in').scrollIntoView({block:'center'});$('#in').focus()}}
 function editItem(n){F.editIdx=n;fillEdit(true)}
 function cancelEdit(){F.editIdx=null;draw();$('#in')?.focus()}
 function timeNow(){const n=new Date(),h=n.getHours();return(h%12||12)+':'+String(n.getMinutes()).padStart(2,'0')+' '+(h<12?'AM':'PM')}
-function addItem(){const n=$('#in').value.trim(),qt=+$('#iq').value,r=+$('#ir').value;if(!n||!(qt>0)||!(r>0))return alertBox('Enter item, quantity and rate.');const bg=tab=='new'?($('#ibg')?.value||'').replace(/\s+/g,''):'';if(bg&&!/^\d{1,5}(\/\d{1,5})?$/.test(bg))return alertBox('Bags: only numbers and one / are allowed.');addTo({n:allVeg().find(v=>[v,v.split(' (')[0]].some(a=>a.toLowerCase()==n.toLowerCase()))||n,q:qt,u:$('#iu').value,r,...(bg?{bags:bg}:{})});draw();$('#in')?.focus()}
+function addItem(){const n=$('#in').value.trim(),qt=+$('#iq').value,r=+$('#ir').value;if(!n||!(qt>0)||!(r>0))return alertBox('Enter item, quantity and rate.');const bt=tab=='new'?($('#ibt')?.value||'').trim():'',bs=tab=='new'?($('#ibs')?.value||'').trim():'';if((bt&&!/^\d{1,5}$/.test(bt))||(bs&&!/^\d{1,5}$/.test(bs)))return alertBox('Bags: enter whole numbers only.');if(bs&&!bt)return alertBox('Enter Total Bags along with Sold Bags.');const bg=bt?(+bt)+(bs?'/'+(+bs):''):'';addTo({n:allVeg().find(v=>[v,v.split(' (')[0]].some(a=>a.toLowerCase()==n.toLowerCase()))||n,q:qt,u:$('#iu').value,r,...(bg?{bags:bg}:{})});draw();$('#in')?.focus()}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function saveBill(){const s=sums();if(!F.name.trim())return alertBox('Enter the customer name.');if(F.phone&&F.phone.replace(/\D/g,'').length<10)return alertBox('Enter a 10-digit phone number, or leave it empty.');if(!F.date)F.date=today();if(!F.items.length)return alertBox('Add at least one item.');
 const miss=F.pays.findIndex(p=>+p.amt>0&&!p.mode);if(miss>=0)return askMode(miss);const pays=F.pays.filter(p=>+p.amt>0).map(p=>({amt:+p.amt,mode:p.mode,date:p.date||F.date,note:p.note||''})),ptot=paySum(pays);
